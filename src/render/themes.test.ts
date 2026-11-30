@@ -23,6 +23,8 @@ test("built-in themes resolve to real directories and are listed", () => withHom
     const css = readStyle(theme);
     assert.match(css, /planloft-color-schemes: light dark/);
     assert.match(css, /font-family: "Geist Mono";[^}]+data:font\/woff2;base64,/);
+    const body = /--planloft-font-body: ([^;]+);/.exec(css)?.[1] ?? "";
+    assert.ok(!/sans-serif/.test(body), `${theme} body font must not be sans-serif: ${body}`);
     assert.doesNotThrow(() => validateTheme(theme));
   }
 }));

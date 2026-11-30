@@ -94,11 +94,13 @@ export function validateTheme(theme: string): void {
   readStyle(theme);
 }
 
+// Serif body fonts ship an italic file so emphasis is a real italic, not a slanted roman.
 const BUNDLED_FONTS = [
-  { family: "Inter", asset: "inter" },
-  { family: "Raleway", asset: "raleway" },
-  { family: "Geist", asset: "geist" },
-  { family: "Geist Mono", asset: "geist-mono" },
+  { family: "Source Serif 4", asset: "source-serif-4", italic: true },
+  { family: "Literata", asset: "literata", italic: true },
+  { family: "Raleway", asset: "raleway", italic: false },
+  { family: "Geist", asset: "geist", italic: false },
+  { family: "Geist Mono", asset: "geist-mono", italic: false },
 ];
 
 /** Visual skin (CSS) applied by the renderer. */
@@ -110,15 +112,21 @@ export function readStyle(theme: string): string {
 
   const faces = BUNDLED_FONTS
     .filter(({ family }) => css.includes(`: "${family}",`))
-    .map(({ family, asset }) => {
+    .map(({ family, asset, italic }) => {
       const fontDir = path.join(builtinRoot, "_fonts");
-      const data = readOptionalThemeAsset(theme, fontDir, `${asset}.woff2`, "base64");
       const license = readOptionalThemeAsset(theme, fontDir, `${asset}-OFL.txt`);
-      if (!data || !license) throw new ThemeError("PLANLOFT_THEME_INVALID_ASSET", `Missing bundled font or license for ${family} in ${fontDir}.`);
+      if (!license) throw new ThemeError("PLANLOFT_THEME_INVALID_ASSET", `Missing bundled font license for ${family} in ${fontDir}.`);
+      const styles = italic ? (["normal", "italic"] as const) : (["normal"] as const);
+      const faces = styles.map((style) => {
+        const file = style === "italic" ? `${asset}-italic.woff2` : `${asset}.woff2`;
+        const data = readOptionalThemeAsset(theme, fontDir, file, "base64");
+        if (!data) throw new ThemeError("PLANLOFT_THEME_INVALID_ASSET", `Missing bundled font ${file} for ${family} in ${fontDir}.`);
+        return `@font-face { font-family: "${family}"; font-style: ${style}; font-weight: 100 900; font-display: swap; src: url(data:font/woff2;base64,${data}) format("woff2"); }`;
+      });
       return `/*
 ${license.trim()}
 */
-@font-face { font-family: "${family}"; font-style: normal; font-weight: 100 900; font-display: swap; src: url(data:font/woff2;base64,${data}) format("woff2"); }`;
+${faces.join("\n")}`;
     });
   return [...faces, css].join("\n");
 }

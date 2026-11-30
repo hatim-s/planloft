@@ -1,11 +1,11 @@
-/* Inter and Geist on blueprint-grey paper. */
+/* Source Serif and Geist on blueprint-grey paper. */
 /* planloft-color-schemes: light dark */
 :root {
   color-scheme: light dark;
-  --planloft-font-body: "Inter", system-ui, sans-serif;
+  --planloft-font-body: "Source Serif 4", Charter, Georgia, serif;
   --planloft-font-heading: "Geist", system-ui, sans-serif;
   --planloft-font-mono: "Geist Mono", ui-monospace, "SF Mono", Consolas, monospace;
-  --planloft-font-size: 16.5px;
+  --planloft-font-size: 17px;
   --planloft-line-height: 1.62;
   --planloft-code-size: 0.88em;
   --planloft-heading-weight: 700;

@@ -1,8 +1,8 @@
-/* Inter and Geist with navy ink and amber links. */
+/* Source Serif and Geist with navy ink and amber links. */
 /* planloft-color-schemes: light dark */
 :root {
   color-scheme: light dark;
-  --planloft-font-body: "Inter", system-ui, sans-serif;
+  --planloft-font-body: "Source Serif 4", Charter, Georgia, serif;
   --planloft-font-heading: "Geist", system-ui, sans-serif;
   --planloft-font-mono: "Geist Mono", ui-monospace, "SF Mono", Consolas, monospace;
   --planloft-font-size: 17.5px;

@@ -2,10 +2,10 @@
 /* planloft-color-schemes: light dark */
 :root {
   color-scheme: light dark;
-  --planloft-font-body: "Geist", system-ui, sans-serif;
+  --planloft-font-body: "Literata", Charter, Georgia, serif;
   --planloft-font-heading: "Raleway", system-ui, sans-serif;
   --planloft-font-mono: "Geist Mono", ui-monospace, "SF Mono", Consolas, monospace;
-  --planloft-font-size: 16px;
+  --planloft-font-size: 17px;
   --planloft-line-height: 1.65;
   --planloft-code-size: 0.86em;
   --planloft-heading-weight: 700;
