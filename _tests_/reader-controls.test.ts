@@ -11,40 +11,27 @@ function openReader(pathname: string, storage: Pick<Storage, "getItem" | "setIte
   assert.ok(script);
   const root = { dataset: {} as Record<string, string> };
   const group = { hidden: true };
-  const settings = { hidden: true, addEventListener() {} };
   const listeners = new Map<string, () => void>();
   const onStorage: ((event: { key: string | null; storageArea: typeof storage }) => void)[] = [];
-  const defaults = {
-    theme: { value: "", options: ["light", "dark", "system"].map((value) => ({ value })) },
-    layout: { value: "", options: ["reading", "full"].map((value) => ({ value })) },
+  const options = {
+    theme: ["light", "dark", "system"],
+    layout: ["reading", "full"],
   };
-  const resets = { theme: { disabled: false }, layout: { disabled: false } };
-  const targets = new Map<string, object>();
   const choices = new Map<string, { pressed: string }[]>();
   for (const name of ["theme", "layout"] as const) {
     const attr = "data-planloft-" + name + "-option";
-    choices.set("[" + attr + "]", defaults[name].options.map(({ value }) => ({
+    choices.set("[" + attr + "]", options[name].map(value => ({
       pressed: "",
-      getAttribute: () => value,
+      getAttribute(key: string) { return key === "aria-pressed" ? this.pressed : value; },
       setAttribute(_key: string, next: string) { this.pressed = next; },
       addEventListener(_event: string, callback: () => void) { listeners.set(name + ":" + value, callback); },
-    })));
-    targets.set('[data-planloft-default="' + name + '"]', Object.assign(defaults[name], {
-      addEventListener: (_event: string, callback: () => void) => listeners.set("default:" + name, callback),
-      focus() {},
-    }));
-    targets.set('[data-planloft-reset="' + name + '"]', Object.assign(resets[name], {
-      addEventListener: (_event: string, callback: () => void) => listeners.set("reset:" + name, callback),
       dispatchEvent() {},
-    }));
+    })));
   }
-  targets.set('[data-planloft-theme-option="system"]', {});
-  targets.set("[data-planloft-layout-selector]", group);
-  targets.set(".planloft-appearance", settings);
   const document = {
     documentElement: root,
     readyState: "loading",
-    querySelector: (selector: string) => targets.get(selector),
+    querySelector: (selector: string) => selector === "[data-planloft-layout-selector]" ? group : null,
     querySelectorAll: (selector: string) => choices.get(selector),
     addEventListener: (event: string, callback: () => void) => listeners.set(event, callback),
   };
@@ -58,9 +45,8 @@ function openReader(pathname: string, storage: Pick<Storage, "getItem" | "setIte
   assert.equal(group.hidden, true);
   listeners.get("DOMContentLoaded")!();
   assert.equal(group.hidden, false);
-  assert.equal(settings.hidden, false);
   return {
-    root, defaults, resets, choices,
+    root, choices,
     click: (id: string) => listeners.get(id)!(),
     storageChanged(key: string | null) {
       for (const callback of onStorage) callback({ key, storageArea: storage });
@@ -77,29 +63,25 @@ test("reader overrides are independent per page and setting and can return to st
   };
   const first = openReader("/first/", storage);
   assert.deepEqual(first.root.dataset, { planloftColorScheme: "dark", planloftLayout: "full" });
-  assert.equal(first.resets.theme.disabled, true);
 
   first.click("theme:system");
   first.click("layout:reading");
   assert.deepEqual(first.root.dataset, {});
   assert.equal(first.choices.get("[data-planloft-theme-option]")?.[2]?.pressed, "true");
-  assert.equal(first.resets.theme.disabled, false);
 
   const second = openReader("/second/", storage);
   assert.deepEqual(second.root.dataset, { planloftColorScheme: "dark", planloftLayout: "full" });
-  second.defaults.theme.value = "light";
-  second.click("default:theme");
+  values.set("planloft-color-scheme", "light");
+  second.storageChanged("planloft-color-scheme");
   assert.equal(second.root.dataset.planloftColorScheme, "light");
   first.storageChanged("planloft-color-scheme");
   assert.deepEqual(first.root.dataset, {});
-  assert.equal(first.defaults.theme.value, "light");
 
   const reopened = openReader("/first/index.html", storage);
   assert.deepEqual(reopened.root.dataset, {});
-  assert.equal(reopened.defaults.theme.value, "light");
-  reopened.click("reset:theme");
+  reopened.click("theme:system");
   assert.deepEqual(reopened.root.dataset, { planloftColorScheme: "light" });
-  assert.equal(reopened.resets.theme.disabled, true);
+  assert.equal(values.has("planloft-color-scheme:doc:/first/"), false);
   assert.equal(openReader("/first/", storage).root.dataset.planloftColorScheme, "light");
 
   values.set("planloft-color-scheme:doc:/third/", "invalid");
@@ -114,7 +96,7 @@ test("reader controls still work when the browser denies storage", () => {
   reader.click("theme:dark");
   reader.click("layout:full");
   assert.deepEqual(reader.root.dataset, { planloftColorScheme: "dark", planloftLayout: "full" });
-  reader.click("reset:layout");
+  reader.click("layout:full");
   assert.deepEqual(reader.root.dataset, { planloftColorScheme: "dark" });
 });
 

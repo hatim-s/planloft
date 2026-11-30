@@ -205,9 +205,13 @@ function ownedSupportRanges(input: string) {
     const startParent = start.parentNode;
     const validStartParent = startParent && (startParent.nodeName === "#document" || ("tagName" in startParent && (startParent.tagName === "html" || startParent.tagName === "head")));
     const controlElement = found.elements.find((element) => element.sourceCodeLocation?.startOffset === start.sourceCodeLocation!.endOffset + 1 && element.parentNode === controlsParent && element.attrs.some((attr) => attr.name === "class" && attr.value.split(/\s+/).includes("planloft-controls")));
-    // Accept the 1.1.0 block so stored or copied HTML can pick up the new controls.
+    // Accept unedited blocks from published versions when recompiling exported HTML.
+    const legacyControls = [
+      "f7a641ee9335468da2f6e92a978696dc6d10de768931016d70b07f3fc71d1ade", // 1.1.0
+      "cdf026f49e0a6c0a6be031643462c67b4b6db645f7c48aa7ce2c4705fb952b9c", // 1.1.1
+    ];
     const knownControls = content === `\n${CONTROLS_MARKUP}\n` ||
-      hashSupport(content) === "f7a641ee9335468da2f6e92a978696dc6d10de768931016d70b07f3fc71d1ade";
+      legacyControls.includes(hashSupport(content));
     const validControls = knownControls && controlsBody && !!controlElement && (start.parentNode === end.parentNode || (implicitBody && validStartParent));
     const validHead = headMatch && headStyle && hashSupport(`${headMatch[2]}\n${headMatch[3] ?? ""}`) === headMatch[1];
     if (name === "controls" ? !validControls : !validHead) throw new RenderSupportError("Invalid Planloft render block.");
