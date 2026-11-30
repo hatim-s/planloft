@@ -328,6 +328,14 @@ export const LAYOUT_CSS = `
   margin-inline: calc(-1 * var(--planloft-wide, 0px));
   max-width: calc(100% + 2 * var(--planloft-wide, 0px));
 }
+@media screen {
+  :root:not([data-planloft-layout="full"]) :is(.planloft-plan > article, .planloft-plan > article > section) > :is(table, .pl-table) {
+    width: max-content;
+    max-width: 88vw;
+    margin-inline: 0;
+    justify-self: unsafe center;
+  }
+}
 :root[data-planloft-layout="full"] .planloft-plan:has(> article) {
   max-width: none;
   padding-inline: clamp(1.25rem, 6vw, 5rem);
