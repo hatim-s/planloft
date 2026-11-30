@@ -147,9 +147,6 @@ export const CHART_TOOLTIP_SCRIPT = `(() => {
   else start();
 })();`;
 
-const defaultOptions = (options: readonly { name: string; label: string }[], selected: string) =>
-  options.map(({ name, label }) => `<option value="${name}"${name === selected ? " selected" : ""}>${label}</option>`).join("");
-
 export const CONTROLS_MARKUP = `<div class="planloft-controls" data-planloft-ignore>
 <div class="planloft-theme-selector planloft-theme-toggle" role="group" aria-label="Color theme">
 ${themeButtons}
@@ -157,15 +154,6 @@ ${themeButtons}
 <div class="planloft-layout-selector" role="group" aria-label="Page width" data-planloft-layout-selector hidden>
 ${layoutButtons}
 </div>
-<details class="planloft-appearance" hidden>
-<summary aria-label="Appearance settings" title="Appearance settings">${ICON('<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1m9.2 9.2 2.1 2.1m-13.4 0 2.1-2.1m9.2-9.2 2.1-2.1"/>')}</summary>
-<div class="planloft-appearance-panel">
-<button type="button" data-planloft-reset="theme">Use default color theme here</button>
-<button type="button" data-planloft-reset="layout">Use default width here</button>
-<label>Default color theme <select data-planloft-default="theme">${defaultOptions(THEME_OPTIONS, "system")}</select></label>
-<label>Default page width <select data-planloft-default="layout">${defaultOptions(LAYOUT_OPTIONS, "reading")}</select></label>
-</div>
-</details>
 </div>
 <script>
 (() => {
@@ -175,7 +163,7 @@ ${layoutButtons}
   const read = (key, options) => {
     try {
       const value = localStorage.getItem(key);
-      if (options.some(option => option.value === value)) return value;
+      if (options.includes(value)) return value;
     } catch {}
     return null;
   };
@@ -187,39 +175,35 @@ ${layoutButtons}
   };
   const bind = (name, key, attribute, builtIn) => {
     const docKey = key + ":doc:" + docPath;
-    const buttons = document.querySelectorAll("[data-planloft-" + name + "-option]");
-    const defaults = document.querySelector('[data-planloft-default="' + name + '"]');
-    const reset = document.querySelector('[data-planloft-reset="' + name + '"]');
-    const options = Array.from(defaults.options);
+    const optionAttribute = "data-planloft-" + name + "-option";
+    const buttons = Array.from(document.querySelectorAll("[" + optionAttribute + "]"));
+    const options = buttons.map(button => button.getAttribute(optionAttribute));
     let preferred = read(key, options) ?? builtIn;
     let override = read(docKey, options);
+    const describe = () => {
+      for (const [index, button] of buttons.entries()) {
+        const value = options[index];
+        const label = button.getAttribute("aria-label");
+        const system = name === "theme" && value === "system" ? " (currently " + (media.matches ? "dark" : "light") + ")" : "";
+        const reset = value === override ? ". Select again to use the site default." : "";
+        button.title = label + system + reset;
+      }
+    };
     const update = () => {
       const selected = override ?? preferred;
       if (selected === builtIn) delete root.dataset[attribute];
       else root.dataset[attribute] = selected;
-      for (const button of buttons) {
-        const value = button.getAttribute("data-planloft-" + name + "-option");
-        button.setAttribute("aria-pressed", String(value === selected));
+      for (const [index, button] of buttons.entries()) {
+        button.setAttribute("aria-pressed", String(options[index] === selected));
       }
-      defaults.value = preferred;
-      reset.disabled = override === null;
-      reset.dispatchEvent(new CustomEvent("planloft-appearance-change", { bubbles: true, detail: name }));
+      describe();
+      buttons[0].dispatchEvent(new CustomEvent("planloft-appearance-change", { bubbles: true, detail: name }));
     };
-    for (const button of buttons) button.addEventListener("click", () => {
-      override = button.getAttribute("data-planloft-" + name + "-option");
+    for (const [index, button] of buttons.entries()) button.addEventListener("click", () => {
+      const value = options[index];
+      override = value === override && button.getAttribute("aria-pressed") === "true" ? null : value;
       store(docKey, override);
       update();
-    });
-    defaults.addEventListener("change", () => {
-      preferred = defaults.value;
-      store(key, preferred);
-      update();
-    });
-    reset.addEventListener("click", () => {
-      override = null;
-      store(docKey, null);
-      update();
-      defaults.focus();
     });
     window.addEventListener("storage", (event) => {
       if (event.storageArea !== localStorage) return;
@@ -228,27 +212,13 @@ ${layoutButtons}
       if (event.key === docKey || event.key === null) override = read(docKey, options);
       update();
     });
+    if (name === "theme") media.addEventListener?.("change", describe);
     update();
   };
   bind("theme", "planloft-color-scheme", "planloftColorScheme", "system");
-  const system = document.querySelector('[data-planloft-theme-option="system"]');
-  const describeSystem = () => { system.title = "System theme (currently " + (media.matches ? "dark" : "light") + ")"; };
-  media.addEventListener?.("change", describeSystem);
-  describeSystem();
   const initializeLayout = () => {
     bind("layout", "planloft-layout", "planloftLayout", "reading");
     document.querySelector("[data-planloft-layout-selector]").hidden = false;
-    const settings = document.querySelector(".planloft-appearance");
-    settings.hidden = false;
-    settings.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape" || event.defaultPrevented || !settings.open) return;
-      event.preventDefault();
-      settings.open = false;
-      settings.querySelector("summary").focus();
-    });
-    document.addEventListener("click", (event) => {
-      if (settings.open && !settings.contains(event.target)) settings.open = false;
-    });
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initializeLayout, { once: true });
   else initializeLayout();
@@ -278,8 +248,7 @@ export const CONTROLS_CSS = `
   line-height: 0;
 }
 .planloft-theme-selector,
-.planloft-layout-selector,
-.planloft-appearance > summary {
+.planloft-layout-selector {
   display: inline-flex;
   gap: 2px;
   margin: 0;
@@ -292,8 +261,7 @@ export const CONTROLS_CSS = `
 }
 .planloft-layout-selector[hidden] { display: none; }
 .planloft-theme-option,
-.planloft-layout-option,
-.planloft-appearance > summary {
+.planloft-layout-option {
   display: inline-grid;
   width: 1.75rem;
   height: 1.75rem;
@@ -309,8 +277,7 @@ export const CONTROLS_CSS = `
   transition: background-color 120ms ease, color 120ms ease;
 }
 .planloft-theme-option:hover,
-.planloft-layout-option:hover,
-.planloft-appearance > summary:hover {
+.planloft-layout-option:hover {
   color: var(--planloft-control-ink);
   background: color-mix(in srgb, var(--planloft-control-ink) 9%, transparent);
 }
@@ -320,54 +287,12 @@ export const CONTROLS_CSS = `
   color: var(--planloft-control-paper);
 }
 .planloft-theme-option svg,
-.planloft-layout-option svg,
-.planloft-appearance > summary svg { width: 0.95rem; height: 0.95rem; pointer-events: none; }
+.planloft-layout-option svg { width: 0.95rem; height: 0.95rem; pointer-events: none; }
 .planloft-theme-option:focus-visible,
-.planloft-layout-option:focus-visible,
-.planloft-appearance :focus-visible {
+.planloft-layout-option:focus-visible {
   outline: 2px solid var(--planloft-control-accent);
   outline-offset: 2px;
 }
-.planloft-appearance { position: relative; }
-.planloft-appearance > summary {
-  box-sizing: content-box;
-  padding: 3px;
-  background: var(--planloft-control-paper);
-}
-.planloft-appearance > summary::-webkit-details-marker { display: none; }
-.planloft-appearance > summary:hover {
-  background: var(--planloft-control-paper);
-}
-.planloft-appearance-panel {
-  position: absolute;
-  top: calc(100% + 0.5rem);
-  right: 0;
-  display: grid;
-  gap: 0.5rem;
-  width: max-content;
-  max-width: calc(100vw - 2rem);
-  box-sizing: border-box;
-  padding: 0.75rem;
-  border: 1px solid var(--planloft-control-rule);
-  border-radius: 0.75rem;
-  background: var(--planloft-control-paper);
-  font: 0.875rem/1.4 system-ui, sans-serif;
-}
-.planloft-appearance-panel label {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.75rem;
-}
-.planloft-appearance-panel :is(button, select) {
-  padding: 0.25rem 0.5rem;
-  border: 1px solid var(--planloft-control-rule);
-  border-radius: 0.35rem;
-  color: inherit;
-  background: var(--planloft-control-paper);
-  font: inherit;
-}
-.planloft-appearance-panel button:disabled { opacity: 0.5; }
 @media (max-width: 40rem) {
   .planloft-controls { top: 0.625rem; right: 0.625rem; }
 }
