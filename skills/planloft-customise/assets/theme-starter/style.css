@@ -1,7 +1,7 @@
 /* planloft-color-schemes: light dark */
 :root {
   color-scheme: light dark;
-  --planloft-font-body: system-ui, sans-serif;
+  --planloft-font-body: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
   --planloft-font-heading: system-ui, sans-serif;
   --planloft-font-mono: ui-monospace, Menlo, monospace;
   --planloft-font-size: 17px;

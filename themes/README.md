@@ -23,8 +23,9 @@ These themes adapt the source color names for documents. Light and dark modes
 use different shades for readable text, links, and status labels.
 
 Planloft embeds Latin variable fonts from Fontsource in rendered documents.
-Inter, Raleway, Geist, and Geist Mono are available offline. System fallbacks
-cover other scripts. The [font licenses](./_fonts/) ship with Planloft.
+Source Serif 4, Literata, Raleway, Geist, and Geist Mono are available offline.
+System fallbacks cover other scripts. Body text is serif in every theme except
+`minimal`, which is monospace. Sans-serif faces are for headings only. The [font licenses](./_fonts/) ship with Planloft.
 
 [charles]: https://ttanon.com/@charles.unemployed/video/7708437849615453446
 [diego]: https://www.instagram.com/reel/Dfc-Q-0yy0W/

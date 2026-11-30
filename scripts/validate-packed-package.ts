@@ -35,9 +35,11 @@ const REQUIRED_FILES = [
   "skills/planloft-customise/references/themes.md",
   "skills/planloft-customise/assets/theme-starter/style.css",
   "themes/editorial/style.css",
-  ...["inter", "raleway", "geist", "geist-mono"].flatMap((font) => [
+  ...["source-serif-4", "literata", "raleway", "geist", "geist-mono"].flatMap((font) => [
     `themes/_fonts/${font}.woff2`, `themes/_fonts/${font}-OFL.txt`,
   ]),
+  "themes/_fonts/source-serif-4-italic.woff2",
+  "themes/_fonts/literata-italic.woff2",
   "themes/README.md",
   "schemas/config.schema.json",
   "templates/hosting/prune-plans.yml",

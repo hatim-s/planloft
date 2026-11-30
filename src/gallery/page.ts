@@ -18,20 +18,20 @@ export interface GallerySources {
 // Display names and one line on the identity. The theme id stays the config value.
 const THEME_NOTES: Record<string, { title: string; note: string }> = {
   minimal: { title: "Plain text", note: "Monospace body copy with Geist headings." },
-  detailed: { title: "Slate", note: "Inter and Geist on blueprint-grey paper." },
-  decision: { title: "Violet", note: "Inter body copy with Raleway headings and violet ink." },
+  detailed: { title: "Slate", note: "Source Serif and Geist on blueprint-grey paper." },
+  decision: { title: "Violet", note: "Source Serif body copy with Raleway headings and violet ink." },
   research: { title: "Journal", note: "Serif body copy with Raleway headings and Prussian blue links." },
   editorial: { title: "Folio", note: "Baskerville on stone-white paper with madder red links." },
-  briefing: { title: "Marigold", note: "Inter and Geist with navy ink and amber links." },
-  "wine-kelly": { title: "Wine kelly", note: "Blush, deep wine and Kelly green. Inter body, Raleway headings." },
-  "navy-amber": { title: "Navy amber", note: "Cream, navy and amber. Inter body, Raleway headings." },
-  "pistachio-raspberry": { title: "Pistachio raspberry", note: "Pistachio, ink and raspberry. Geist body, Raleway headings." },
-  "cream-burnt-orange": { title: "Cream burnt orange", note: "Cream, soft black and burnt orange. Inter body, Geist headings." },
-  "navy-hot-pink": { title: "Navy hot pink", note: "White, navy and hot pink. Geist body, Geist headings." },
-  "sand-electric-blue": { title: "Sand electric blue", note: "Sand, charcoal and electric blue. Geist body, Geist headings." },
-  "blush-chartreuse": { title: "Blush chartreuse", note: "Blush, burgundy and chartreuse. Inter body, Raleway headings." },
-  "ice-fire-orange": { title: "Ice fire orange", note: "Ice blue, steel gray and fire orange. Inter body, Geist headings." },
-  "pistachio-cherry": { title: "Pistachio cherry", note: "Warm sand, pistachio and cherry red. Inter body, Raleway headings." },
+  briefing: { title: "Marigold", note: "Source Serif and Geist with navy ink and amber links." },
+  "wine-kelly": { title: "Wine kelly", note: "Blush, deep wine and Kelly green. Source Serif body, Raleway headings." },
+  "navy-amber": { title: "Navy amber", note: "Cream, navy and amber. Source Serif body, Raleway headings." },
+  "pistachio-raspberry": { title: "Pistachio raspberry", note: "Pistachio, ink and raspberry. Literata body, Raleway headings." },
+  "cream-burnt-orange": { title: "Cream burnt orange", note: "Cream, soft black and burnt orange. Source Serif body, Geist headings." },
+  "navy-hot-pink": { title: "Navy hot pink", note: "White, navy and hot pink. Literata body, Geist headings." },
+  "sand-electric-blue": { title: "Sand electric blue", note: "Sand, charcoal and electric blue. Literata body, Geist headings." },
+  "blush-chartreuse": { title: "Blush chartreuse", note: "Blush, burgundy and chartreuse. Source Serif body, Raleway headings." },
+  "ice-fire-orange": { title: "Ice fire orange", note: "Ice blue, steel gray and fire orange. Source Serif body, Geist headings." },
+  "pistachio-cherry": { title: "Pistachio cherry", note: "Warm sand, pistachio and cherry red. Source Serif body, Raleway headings." },
 };
 
 export function galleryPage(themes: readonly GalleryTheme[], catalog: readonly CatalogEntry[], sources: GallerySources): string {
