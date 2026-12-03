@@ -329,11 +329,17 @@ export const LAYOUT_CSS = `
   max-width: calc(100% + 2 * var(--planloft-wide, 0px));
 }
 @media screen {
-  :root:not([data-planloft-layout="full"]) :is(.planloft-plan > article, .planloft-plan > article > section) > :is(table, .pl-table) {
+  :is(.planloft-plan > article, .planloft-plan > article > section) > :is(table, .pl-table) {
     width: max-content;
     max-width: 88vw;
     margin-inline: 0;
-    justify-self: unsafe center;
+    /* Center on the article even when the table is wider than the text column. */
+    position: relative;
+    left: 50%;
+    translate: -50%;
+  }
+  :root[data-planloft-layout="full"] :is(.planloft-plan > article, .planloft-plan > article > section) > :is(table, .pl-table) {
+    max-width: 100%;
   }
 }
 :root[data-planloft-layout="full"] .planloft-plan:has(> article) {
