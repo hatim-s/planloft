@@ -114,12 +114,14 @@ test("rendered documents carry a reading/full width control that only scripts re
   assert.match(html, /\.planloft-plan:has\(> article\) > article \{[^}]*max-width: var\(--planloft-measure, 44rem\)/);
   const contract = html.slice(html.indexOf("--planloft-gutter: clamp"), html.indexOf("</style>"));
   // Only document tables opt into intrinsic width. The shell still respects authored widths.
-  const tableRule = /[^{}]*> :is\(table, \.pl-table\) \{[^{}]*\}/;
-  const [tableStyles] = contract.match(tableRule) ?? [];
+  const tableRule = /[^{}]*> :is\(table, \.pl-table\) \{[^{}]*\}/g;
+  const [tableStyles, fullTableStyles] = contract.match(tableRule) ?? [];
   assert.ok(tableStyles);
   assert.match(tableStyles, /width: max-content;/);
   assert.match(tableStyles, /max-width: 88vw;/);
-  assert.match(tableStyles, /justify-self: unsafe center;/);
+  assert.match(tableStyles, /position: relative;\s+left: 50%;\s+translate: -50%;/);
+  assert.ok(fullTableStyles);
+  assert.match(fullTableStyles, /:root\[data-planloft-layout="full"\][^{}]*\{\s+max-width: 100%;/);
   assert.doesNotMatch(contract.replace(tableStyles, ""), /\n\s*width:/);
   // Print must beat the full-mode screen rule: the same selector, so equal specificity,
   // declared later in the sheet, with zero inline padding.

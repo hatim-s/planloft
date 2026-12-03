@@ -138,13 +138,13 @@ body:where(:has(> .planloft-plan > .planloft-prose)) {
 :where(.planloft-prose) :is(th, td) {
   padding: 0.45em 1.1em 0.45em 0;
   border-bottom: 1px solid var(--planloft-rule, color-mix(in srgb, CanvasText 18%, Canvas));
+  overflow-wrap: anywhere;
   text-align: left;
   vertical-align: top;
 }
 :where(.planloft-prose) tr > :last-child { padding-right: 0; }
 :where(.planloft-prose) thead th { font-weight: var(--planloft-heading-weight, 650); border-bottom: 2px solid var(--planloft-ink, CanvasText); }
 :where(.planloft-prose) tbody th { font-weight: 600; }
-:where(.planloft-prose) td:has(> :is(code, kbd):only-child) { white-space: nowrap; }
 
 :where(.planloft-prose) hr { height: 0; margin: 2.8em 0; border: 0; border-top: 1px solid var(--planloft-rule, color-mix(in srgb, CanvasText 18%, Canvas)); }
 :where(.planloft-prose) img, :where(.planloft-prose) video, :where(.planloft-prose) svg:not(.pl-chart__svg) { max-width: 100%; height: auto; }
